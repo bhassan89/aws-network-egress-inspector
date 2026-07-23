@@ -5,9 +5,9 @@ from __future__ import annotations
 from ..findings import Finding
 from ..routing import analyse
 from ..snapshot import Snapshot
-from . import subnets
+from . import security_groups, subnets
 
-MODULES = (subnets,)
+MODULES = (subnets, security_groups)
 
 
 def run(snap: Snapshot) -> list[Finding]:
