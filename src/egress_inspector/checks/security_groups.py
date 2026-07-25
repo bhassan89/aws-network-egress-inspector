@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from ..findings import RULES, Finding
-from ..perms import ADMIN_PORTS, DB_PORTS, sg_perms, world_open, world_open_all
+from ..perms import ADMIN_PORTS, DB_PORTS, sg_perms, world_open, world_open_all, world_open_ports
 from ..routing import SubnetRouting
 from ..snapshot import Snapshot, tag
+from .exposure import reachable_addresses
 
 _WORLD = {4: "0.0.0.0/0", 6: "::/0"}
+_WEB = {"tcp/80", "tcp/443"}
 
 
 def _world(versions: list[int]) -> str:
@@ -37,6 +39,7 @@ def attachments(snap: Snapshot) -> dict[str, list[dict]]:
 
 def check(snap: Snapshot, routing: list[SubnetRouting]) -> list[Finding]:
     out: list[Finding] = []
+    subnets = {r.subnet_id: r for r in routing}
     attached = attachments(snap)
 
     for sg in sorted(snap.security_groups, key=lambda g: g["GroupId"]):
@@ -64,4 +67,16 @@ def check(snap: Snapshot, routing: list[SubnetRouting]) -> list[Finding]:
         if eg:
             add("SG001", f"{_label(sg)} all protocols to {_world(eg)}")
 
+        risky = [p for p in world_open_ports(ingress) if p not in _WEB]
+        if not risky:
+            continue
+        for eni in sorted(enis, key=lambda e: e["NetworkInterfaceId"]):
+            addrs = reachable_addresses(eni, subnets.get(eni.get("SubnetId", "")))
+            if not addrs:
+                continue
+            add(
+                "SG005",
+                f"{_label(sg)} on {eni['NetworkInterfaceId']} ({','.join(addrs)}) "
+                f"in {eni.get('SubnetId')}: {','.join(risky)}",
+            )
     return out
