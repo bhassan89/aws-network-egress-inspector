@@ -1,0 +1,498 @@
+{
+  "Region": "eu-west-1",
+  "Vpcs": [
+    {
+      "CidrBlock": "10.0.0.0/16",
+      "DhcpOptionsId": "dopt-0c1d2e3f40a5b6c7d",
+      "State": "available",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "InstanceTenancy": "default",
+      "CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0aa11bb22cc33dd44",
+          "CidrBlock": "10.0.0.0/16",
+          "CidrBlockState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "IsDefault": false,
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "lab"
+        }
+      ],
+      "Ipv6CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0ee55ff66aa77bb88",
+          "Ipv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "Ipv6CidrBlockState": {
+            "State": "associated"
+          },
+          "NetworkBorderGroup": "eu-west-1",
+          "Ipv6Pool": "Amazon"
+        }
+      ]
+    }
+  ],
+  "Subnets": [
+    {
+      "AvailabilityZone": "eu-west-1a",
+      "AvailabilityZoneId": "euw1-az1",
+      "AvailableIpAddressCount": 250,
+      "CidrBlock": "10.0.0.0/24",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false,
+      "State": "available",
+      "SubnetId": "subnet-0000000000000pub",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [
+        {
+          "AssociationId": "subnet-cidr-assoc-0000000000000pub",
+          "Ipv6CidrBlock": "2600:1f18:aaaa:bb00::/64",
+          "Ipv6CidrBlockState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "public"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0000000000000pub"
+    },
+    {
+      "AvailabilityZone": "eu-west-1a",
+      "AvailabilityZoneId": "euw1-az1",
+      "AvailableIpAddressCount": 250,
+      "CidrBlock": "10.0.5.0/24",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false,
+      "State": "available",
+      "SubnetId": "subnet-00000000000isol",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "isolated"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-00000000000isol"
+    }
+  ],
+  "RouteTables": [
+    {
+      "Associations": [
+        {
+          "Main": true,
+          "RouteTableAssociationId": "rtbassoc-0000000000000mainm",
+          "RouteTableId": "rtb-0000000000000main",
+          "AssociationState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "PropagatingVgws": [],
+      "RouteTableId": "rtb-0000000000000main",
+      "Routes": [
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationCidrBlock": "10.0.0.0/16",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "GatewayId": "local"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "main"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    },
+    {
+      "Associations": [
+        {
+          "Main": false,
+          "RouteTableAssociationId": "rtbassoc-0000000000",
+          "RouteTableId": "rtb-00000000000000pub",
+          "SubnetId": "subnet-0000000000000pub",
+          "AssociationState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "PropagatingVgws": [],
+      "RouteTableId": "rtb-00000000000000pub",
+      "Routes": [
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationCidrBlock": "10.0.0.0/16",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRoute",
+          "State": "active",
+          "DestinationCidrBlock": "0.0.0.0/0",
+          "GatewayId": "igw-0f00000000000000f"
+        },
+        {
+          "Origin": "CreateRoute",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "::/0",
+          "GatewayId": "igw-0f00000000000000f"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "public"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    }
+  ],
+  "SecurityGroups": [
+    {
+      "Description": "default egress",
+      "GroupName": "egress-all",
+      "IpPermissions": [],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-000000000000egress",
+      "IpPermissionsEgress": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": []
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "v6 egress",
+      "GroupName": "egress-all-v6",
+      "IpPermissions": [],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-000000000000egres6",
+      "IpPermissionsEgress": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [],
+          "Ipv6Ranges": [
+            {
+              "CidrIpv6": "::/0"
+            }
+          ],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": []
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "admin",
+      "GroupName": "ssh-rdp-world",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 22,
+          "ToPort": 22
+        },
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [],
+          "Ipv6Ranges": [
+            {
+              "CidrIpv6": "::/0"
+            }
+          ],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 3389,
+          "ToPort": 3389
+        }
+      ],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-0000000000000admin",
+      "IpPermissionsEgress": [],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "range covers 22",
+      "GroupName": "ssh-in-range",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 0,
+          "ToPort": 1024
+        }
+      ],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-00000000000adminrg",
+      "IpPermissionsEgress": [],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "db",
+      "GroupName": "postgres-world",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 5432,
+          "ToPort": 5432
+        },
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [],
+          "Ipv6Ranges": [
+            {
+              "CidrIpv6": "::/0"
+            }
+          ],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 6379,
+          "ToPort": 6379
+        }
+      ],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-000000000000000db",
+      "IpPermissionsEgress": [],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "split /1s",
+      "GroupName": "mysql-split",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/1"
+            },
+            {
+              "CidrIp": "128.0.0.0/1"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 3306,
+          "ToPort": 3306
+        }
+      ],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-00000000000dbsplit",
+      "IpPermissionsEgress": [],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "everything",
+      "GroupName": "all-in",
+      "IpPermissions": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": []
+        }
+      ],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-000000000000allin",
+      "IpPermissionsEgress": [],
+      "VpcId": "vpc-0f00000000000000f"
+    },
+    {
+      "Description": "attached to public eni",
+      "GroupName": "ssh-public-eni",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [],
+          "Ipv6Ranges": [
+            {
+              "CidrIpv6": "::/0"
+            }
+          ],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 22,
+          "ToPort": 22
+        },
+        {
+          "IpProtocol": "tcp",
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": [],
+          "UserIdGroupPairs": [],
+          "FromPort": 443,
+          "ToPort": 443
+        }
+      ],
+      "OwnerId": "111122223333",
+      "GroupId": "sg-0000000000000ssh6",
+      "IpPermissionsEgress": [],
+      "VpcId": "vpc-0f00000000000000f"
+    }
+  ],
+  "NetworkAcls": [],
+  "VpcEndpoints": [],
+  "InternetGateways": [
+    {
+      "Attachments": [
+        {
+          "State": "available",
+          "VpcId": "vpc-0f00000000000000f"
+        }
+      ],
+      "InternetGatewayId": "igw-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "lab"
+        }
+      ]
+    }
+  ],
+  "EgressOnlyInternetGateways": [],
+  "NatGateways": [],
+  "NetworkInterfaces": [
+    {
+      "AvailabilityZone": "eu-west-1a",
+      "Description": "",
+      "Groups": [
+        {
+          "GroupId": "sg-0000000000000admin",
+          "GroupName": "sg-0000000000000admin"
+        }
+      ],
+      "InterfaceType": "interface",
+      "Ipv6Addresses": [],
+      "MacAddress": "02:4f:9a:1c:3e:b1",
+      "NetworkInterfaceId": "eni-0000000000000pub1",
+      "OwnerId": "111122223333",
+      "PrivateDnsName": "ip-10-0-0-30.eu-west-1.compute.internal",
+      "PrivateIpAddress": "10.0.0.30",
+      "PrivateIpAddresses": [
+        {
+          "Primary": true,
+          "PrivateIpAddress": "10.0.0.30",
+          "Association": {
+            "IpOwnerId": "amazon",
+            "PublicDnsName": "ec2-3-250-2-2.eu-west-1.compute.amazonaws.com",
+            "PublicIp": "3.250.2.2"
+          }
+        }
+      ],
+      "RequesterManaged": false,
+      "SourceDestCheck": true,
+      "Status": "in-use",
+      "SubnetId": "subnet-0000000000000pub",
+      "TagSet": [],
+      "VpcId": "vpc-0f00000000000000f",
+      "Association": {
+        "IpOwnerId": "amazon",
+        "PublicDnsName": "ec2-3-250-2-2.eu-west-1.compute.amazonaws.com",
+        "PublicIp": "3.250.2.2"
+      }
+    },
+    {
+      "AvailabilityZone": "eu-west-1a",
+      "Description": "",
+      "Groups": [
+        {
+          "GroupId": "sg-0000000000000ssh6",
+          "GroupName": "sg-0000000000000ssh6"
+        }
+      ],
+      "InterfaceType": "interface",
+      "Ipv6Addresses": [
+        {
+          "Ipv6Address": "2600:1f18:aaaa:bb00::31",
+          "IsPrimaryIpv6": false
+        }
+      ],
+      "MacAddress": "02:4f:9a:1c:3e:b2",
+      "NetworkInterfaceId": "eni-0000000000000pub2",
+      "OwnerId": "111122223333",
+      "PrivateDnsName": "ip-10-0-0-31.eu-west-1.compute.internal",
+      "PrivateIpAddress": "10.0.0.31",
+      "PrivateIpAddresses": [
+        {
+          "Primary": true,
+          "PrivateIpAddress": "10.0.0.31"
+        }
+      ],
+      "RequesterManaged": false,
+      "SourceDestCheck": true,
+      "Status": "in-use",
+      "SubnetId": "subnet-0000000000000pub",
+      "TagSet": [],
+      "VpcId": "vpc-0f00000000000000f"
+    }
+  ]
+}
