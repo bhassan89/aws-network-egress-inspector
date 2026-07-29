@@ -123,6 +123,20 @@ _rules = [
         "interface that has a public address in a subnet routed to an internet gateway. "
         "Unlike SG002-SG004 this is an actual exposure, not just a risky rule.",
     ),
+    RuleInfo(
+        "NACL001",
+        "network ACL allows all inbound traffic",
+        Severity.LOW,
+        "First-match evaluation of the inbound entries allows every protocol from the whole "
+        "internet. This is what the default network ACL does.",
+    ),
+    RuleInfo(
+        "NACL002",
+        "network ACL allows all outbound traffic",
+        Severity.LOW,
+        "First-match evaluation of the outbound entries allows every protocol to the whole "
+        "internet.",
+    ),
 ]
 
 RULES: dict[str, RuleInfo] = {r.id: r for r in _rules}
