@@ -137,6 +137,43 @@ _rules = [
         "First-match evaluation of the outbound entries allows every protocol to the whole "
         "internet.",
     ),
+    RuleInfo(
+        "VPCE001",
+        "private subnets reach S3 through NAT, no gateway endpoint",
+        Severity.MEDIUM,
+        "The route table sends internet traffic to NAT and has no S3 gateway endpoint. S3 "
+        "traffic leaves through NAT, costs NAT processing, and cannot be restricted with an "
+        "endpoint policy or aws:SourceVpce conditions.",
+    ),
+    RuleInfo(
+        "VPCE002",
+        "private subnets reach DynamoDB through NAT, no gateway endpoint",
+        Severity.LOW,
+        "The route table sends internet traffic to NAT and has no DynamoDB gateway endpoint.",
+    ),
+    RuleInfo(
+        "VPCE003",
+        "no interface endpoint for a service private workloads call",
+        Severity.LOW,
+        "The VPC has private subnets with NAT egress but no interface endpoint for STS or ECR. "
+        "Credential and image pulls go over the internet path.",
+    ),
+    RuleInfo(
+        "VPCE004",
+        "interface endpoint has private DNS disabled",
+        Severity.LOW,
+        "The endpoint exists, but the regional service hostname still resolves to public "
+        "addresses, so SDKs and the container runtime keep using NAT unless configured with "
+        "the endpoint's own DNS name.",
+    ),
+    RuleInfo(
+        "VPCE005",
+        "endpoint policy allows full access",
+        Severity.LOW,
+        "The endpoint policy allows any principal to perform any action on any resource with "
+        "no condition. For S3 this means the endpoint can be used to copy data to buckets in "
+        "other accounts.",
+    ),
 ]
 
 RULES: dict[str, RuleInfo] = {r.id: r for r in _rules}
