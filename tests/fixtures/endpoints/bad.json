@@ -1,0 +1,398 @@
+{
+  "Region": "eu-west-1",
+  "Vpcs": [
+    {
+      "CidrBlock": "10.0.0.0/16",
+      "DhcpOptionsId": "dopt-0c1d2e3f40a5b6c7d",
+      "State": "available",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "InstanceTenancy": "default",
+      "CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0aa11bb22cc33dd44",
+          "CidrBlock": "10.0.0.0/16",
+          "CidrBlockState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "IsDefault": false,
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "lab"
+        }
+      ],
+      "Ipv6CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0ee55ff66aa77bb88",
+          "Ipv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "Ipv6CidrBlockState": {
+            "State": "associated"
+          },
+          "NetworkBorderGroup": "eu-west-1",
+          "Ipv6Pool": "Amazon"
+        }
+      ]
+    }
+  ],
+  "Subnets": [
+    {
+      "AvailabilityZone": "eu-west-1a",
+      "AvailabilityZoneId": "euw1-az1",
+      "AvailableIpAddressCount": 250,
+      "CidrBlock": "10.0.0.0/24",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false,
+      "State": "available",
+      "SubnetId": "subnet-0000000000000pub",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [
+        {
+          "AssociationId": "subnet-cidr-assoc-0000000000000pub",
+          "Ipv6CidrBlock": "2600:1f18:aaaa:bb00::/64",
+          "Ipv6CidrBlockState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "public"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0000000000000pub"
+    },
+    {
+      "AvailabilityZone": "eu-west-1a",
+      "AvailabilityZoneId": "euw1-az1",
+      "AvailableIpAddressCount": 250,
+      "CidrBlock": "10.0.2.0/24",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false,
+      "State": "available",
+      "SubnetId": "subnet-000000000000nat",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "private-a"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-000000000000nat"
+    },
+    {
+      "AvailabilityZone": "eu-west-1b",
+      "AvailabilityZoneId": "euw1-az2",
+      "AvailableIpAddressCount": 250,
+      "CidrBlock": "10.0.3.0/24",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false,
+      "State": "available",
+      "SubnetId": "subnet-00000000000natb",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "private-b"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-00000000000natb"
+    }
+  ],
+  "RouteTables": [
+    {
+      "Associations": [
+        {
+          "Main": true,
+          "RouteTableAssociationId": "rtbassoc-0000000000000mainm",
+          "RouteTableId": "rtb-0000000000000main",
+          "AssociationState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "PropagatingVgws": [],
+      "RouteTableId": "rtb-0000000000000main",
+      "Routes": [
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationCidrBlock": "10.0.0.0/16",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "GatewayId": "local"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "main"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    },
+    {
+      "Associations": [
+        {
+          "Main": false,
+          "RouteTableAssociationId": "rtbassoc-0000000000",
+          "RouteTableId": "rtb-00000000000000pub",
+          "SubnetId": "subnet-0000000000000pub",
+          "AssociationState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "PropagatingVgws": [],
+      "RouteTableId": "rtb-00000000000000pub",
+      "Routes": [
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationCidrBlock": "10.0.0.0/16",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRoute",
+          "State": "active",
+          "DestinationCidrBlock": "0.0.0.0/0",
+          "GatewayId": "igw-0f00000000000000f"
+        },
+        {
+          "Origin": "CreateRoute",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "::/0",
+          "GatewayId": "igw-0f00000000000000f"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "public"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    },
+    {
+      "Associations": [
+        {
+          "Main": false,
+          "RouteTableAssociationId": "rtbassoc-0000000000",
+          "RouteTableId": "rtb-00000000000000nat",
+          "SubnetId": "subnet-000000000000nat",
+          "AssociationState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "PropagatingVgws": [],
+      "RouteTableId": "rtb-00000000000000nat",
+      "Routes": [
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationCidrBlock": "10.0.0.0/16",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRoute",
+          "State": "active",
+          "DestinationCidrBlock": "0.0.0.0/0",
+          "NatGatewayId": "nat-0f00000000000000f"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "private-a"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    },
+    {
+      "Associations": [
+        {
+          "Main": false,
+          "RouteTableAssociationId": "rtbassoc-0000000000",
+          "RouteTableId": "rtb-0000000000000natb",
+          "SubnetId": "subnet-00000000000natb",
+          "AssociationState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "PropagatingVgws": [],
+      "RouteTableId": "rtb-0000000000000natb",
+      "Routes": [
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationCidrBlock": "10.0.0.0/16",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRouteTable",
+          "State": "active",
+          "DestinationIpv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "GatewayId": "local"
+        },
+        {
+          "Origin": "CreateRoute",
+          "State": "active",
+          "DestinationCidrBlock": "0.0.0.0/0",
+          "NatGatewayId": "nat-0f00000000000000f"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "private-b"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    }
+  ],
+  "SecurityGroups": [],
+  "NetworkAcls": [],
+  "VpcEndpoints": [
+    {
+      "VpcEndpointId": "vpce-000000000000s3gw",
+      "VpcEndpointType": "Gateway",
+      "VpcId": "vpc-0f00000000000000f",
+      "ServiceName": "com.amazonaws.eu-west-1.s3",
+      "State": "available",
+      "PolicyDocument": "{\n  \"Version\": \"2008-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+      "RouteTableIds": [
+        "rtb-00000000000000nat"
+      ],
+      "SubnetIds": [],
+      "Groups": [],
+      "PrivateDnsEnabled": false,
+      "RequesterManaged": false,
+      "NetworkInterfaceIds": [],
+      "DnsEntries": [],
+      "CreationTimestamp": "2026-03-02T10:14:31+00:00",
+      "OwnerId": "111122223333"
+    },
+    {
+      "VpcEndpointId": "vpce-0000000000000sts",
+      "VpcEndpointType": "Interface",
+      "VpcId": "vpc-0f00000000000000f",
+      "ServiceName": "com.amazonaws.eu-west-1.sts",
+      "State": "available",
+      "PolicyDocument": "{\n  \"Version\": \"2008-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+      "RouteTableIds": [],
+      "SubnetIds": [
+        "subnet-000000000000nat"
+      ],
+      "Groups": [],
+      "PrivateDnsEnabled": false,
+      "RequesterManaged": false,
+      "NetworkInterfaceIds": [],
+      "DnsEntries": [
+        {
+          "DnsName": "vpce-0000000000000sts-x1y2z3.sts.eu-west-1.vpce.amazonaws.com",
+          "HostedZoneId": "Z38GZ743OKFT7T"
+        }
+      ],
+      "CreationTimestamp": "2026-03-02T10:14:31+00:00",
+      "OwnerId": "111122223333"
+    },
+    {
+      "VpcEndpointId": "vpce-00000000000ecrapi",
+      "VpcEndpointType": "Interface",
+      "VpcId": "vpc-0f00000000000000f",
+      "ServiceName": "com.amazonaws.eu-west-1.ecr.api",
+      "State": "available",
+      "PolicyDocument": "{\"Statement\": {\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"*\"}, \"Action\": [\"ecr:*\"], \"Resource\": [\"*\"]}}",
+      "RouteTableIds": [],
+      "SubnetIds": [
+        "subnet-000000000000nat"
+      ],
+      "Groups": [],
+      "PrivateDnsEnabled": true,
+      "RequesterManaged": false,
+      "NetworkInterfaceIds": [],
+      "DnsEntries": [
+        {
+          "DnsName": "vpce-00000000000ecrapi-x1y2z3.ecr.api.eu-west-1.vpce.amazonaws.com",
+          "HostedZoneId": "Z38GZ743OKFT7T"
+        }
+      ],
+      "CreationTimestamp": "2026-03-02T10:14:31+00:00",
+      "OwnerId": "111122223333"
+    },
+    {
+      "VpcEndpointId": "vpce-0000000000deleted",
+      "VpcEndpointType": "Gateway",
+      "VpcId": "vpc-0f00000000000000f",
+      "ServiceName": "com.amazonaws.eu-west-1.dynamodb",
+      "State": "deleted",
+      "PolicyDocument": "{\n  \"Version\": \"2008-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+      "RouteTableIds": [
+        "rtb-00000000000000nat",
+        "rtb-0000000000000natb"
+      ],
+      "SubnetIds": [],
+      "Groups": [],
+      "PrivateDnsEnabled": false,
+      "RequesterManaged": false,
+      "NetworkInterfaceIds": [],
+      "DnsEntries": [],
+      "CreationTimestamp": "2026-03-02T10:14:31+00:00",
+      "OwnerId": "111122223333"
+    }
+  ],
+  "InternetGateways": [
+    {
+      "Attachments": [
+        {
+          "State": "available",
+          "VpcId": "vpc-0f00000000000000f"
+        }
+      ],
+      "InternetGatewayId": "igw-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "lab"
+        }
+      ]
+    }
+  ],
+  "EgressOnlyInternetGateways": [],
+  "NatGateways": [],
+  "NetworkInterfaces": []
+}

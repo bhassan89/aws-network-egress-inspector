@@ -1,0 +1,181 @@
+{
+  "Region": "eu-west-1",
+  "Vpcs": [
+    {
+      "CidrBlock": "10.0.0.0/16",
+      "DhcpOptionsId": "dopt-0c1d2e3f40a5b6c7d",
+      "State": "available",
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333",
+      "InstanceTenancy": "default",
+      "CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0aa11bb22cc33dd44",
+          "CidrBlock": "10.0.0.0/16",
+          "CidrBlockState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "IsDefault": false,
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "lab"
+        }
+      ],
+      "Ipv6CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0ee55ff66aa77bb88",
+          "Ipv6CidrBlock": "2600:1f18:aaaa:bb00::/56",
+          "Ipv6CidrBlockState": {
+            "State": "associated"
+          },
+          "NetworkBorderGroup": "eu-west-1",
+          "Ipv6Pool": "Amazon"
+        }
+      ]
+    }
+  ],
+  "Subnets": [],
+  "RouteTables": [],
+  "SecurityGroups": [],
+  "NetworkAcls": [
+    {
+      "Associations": [
+        {
+          "NetworkAclAssociationId": "aclassoc-0000000000",
+          "NetworkAclId": "acl-0000000000000tight",
+          "SubnetId": "subnet-0000000000000pub"
+        }
+      ],
+      "Entries": [
+        {
+          "Egress": false,
+          "Protocol": "-1",
+          "RuleAction": "allow",
+          "RuleNumber": 100,
+          "CidrBlock": "10.0.0.0/16"
+        },
+        {
+          "Egress": false,
+          "Protocol": "6",
+          "RuleAction": "allow",
+          "RuleNumber": 110,
+          "CidrBlock": "0.0.0.0/0",
+          "PortRange": {
+            "From": 443,
+            "To": 443
+          }
+        },
+        {
+          "Egress": false,
+          "Protocol": "6",
+          "RuleAction": "allow",
+          "RuleNumber": 120,
+          "CidrBlock": "0.0.0.0/0",
+          "PortRange": {
+            "From": 1024,
+            "To": 65535
+          }
+        },
+        {
+          "Egress": false,
+          "Protocol": "-1",
+          "RuleAction": "deny",
+          "RuleNumber": 32767,
+          "CidrBlock": "0.0.0.0/0"
+        },
+        {
+          "Egress": true,
+          "Protocol": "-1",
+          "RuleAction": "allow",
+          "RuleNumber": 100,
+          "CidrBlock": "10.0.0.0/16"
+        },
+        {
+          "Egress": true,
+          "Protocol": "6",
+          "RuleAction": "allow",
+          "RuleNumber": 110,
+          "CidrBlock": "0.0.0.0/0",
+          "PortRange": {
+            "From": 443,
+            "To": 443
+          }
+        },
+        {
+          "Egress": true,
+          "Protocol": "-1",
+          "RuleAction": "deny",
+          "RuleNumber": 32767,
+          "CidrBlock": "0.0.0.0/0"
+        }
+      ],
+      "IsDefault": false,
+      "NetworkAclId": "acl-0000000000000tight",
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "tight"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    },
+    {
+      "Associations": [
+        {
+          "NetworkAclAssociationId": "aclassoc-0000000000",
+          "NetworkAclId": "acl-00000000000denyfst",
+          "SubnetId": "subnet-000000000000nat"
+        }
+      ],
+      "Entries": [
+        {
+          "Egress": false,
+          "Protocol": "-1",
+          "RuleAction": "deny",
+          "RuleNumber": 50,
+          "CidrBlock": "0.0.0.0/0"
+        },
+        {
+          "Egress": false,
+          "Protocol": "-1",
+          "RuleAction": "allow",
+          "RuleNumber": 100,
+          "CidrBlock": "0.0.0.0/0"
+        },
+        {
+          "Egress": true,
+          "Protocol": "-1",
+          "RuleAction": "deny",
+          "RuleNumber": 50,
+          "CidrBlock": "0.0.0.0/1"
+        },
+        {
+          "Egress": true,
+          "Protocol": "-1",
+          "RuleAction": "allow",
+          "RuleNumber": 100,
+          "CidrBlock": "0.0.0.0/0"
+        }
+      ],
+      "IsDefault": false,
+      "NetworkAclId": "acl-00000000000denyfst",
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "deny-first"
+        }
+      ],
+      "VpcId": "vpc-0f00000000000000f",
+      "OwnerId": "111122223333"
+    }
+  ],
+  "VpcEndpoints": [],
+  "InternetGateways": [],
+  "EgressOnlyInternetGateways": [],
+  "NatGateways": [],
+  "NetworkInterfaces": []
+}
