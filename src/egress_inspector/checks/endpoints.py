@@ -7,9 +7,10 @@ all without an endpoint; that is an availability problem, not egress.
 
 from __future__ import annotations
 
+import json
 import re
 
-from ..findings import RULES, Finding
+from ..findings import RULES, Finding, Severity
 from ..routing import SubnetRouting
 from ..snapshot import Snapshot
 
@@ -33,6 +34,33 @@ def _as_list(v) -> list:
     if v is None:
         return []
     return v if isinstance(v, list) else [v]
+
+
+def full_access(policy) -> bool:
+    """Allow * on * to any principal with no condition."""
+    if not policy:
+        return False
+    if isinstance(policy, str):
+        try:
+            policy = json.loads(policy)
+        except json.JSONDecodeError:
+            return False
+    for st in _as_list(policy.get("Statement")):
+        if st.get("Effect") != "Allow" or st.get("Condition"):
+            continue
+        if "NotAction" in st or "NotResource" in st or "NotPrincipal" in st:
+            continue
+        principal = st.get("Principal")
+        if isinstance(principal, dict):
+            principal = principal.get("AWS")
+        if "*" not in _as_list(principal):
+            continue
+        actions = _as_list(st.get("Action"))
+        if not any(a == "*" or (isinstance(a, str) and a.endswith(":*")) for a in actions):
+            continue
+        if "*" in _as_list(st.get("Resource")):
+            return True
+    return False
 
 
 def check(snap: Snapshot, routing: list[SubnetRouting]) -> list[Finding]:
@@ -108,4 +136,20 @@ def check(snap: Snapshot, routing: list[SubnetRouting]) -> list[Finding]:
                         )
                     )
 
+    for e in sorted(eps, key=lambda e: e["VpcEndpointId"]):
+        if not full_access(e.get("PolicyDocument")):
+            continue
+        svc = service(e.get("ServiceName"))
+        sev = Severity.MEDIUM if svc == "s3" else RULES["VPCE005"].severity
+        out.append(
+            Finding(
+                "VPCE005",
+                sev,
+                e["VpcEndpointId"],
+                e.get("VpcId", ""),
+                f"{svc} {e.get('VpcEndpointType', 'Gateway').lower()} endpoint "
+                f"{e['VpcEndpointId']} policy allows * to any principal",
+                {"service": svc},
+            )
+        )
     return out
