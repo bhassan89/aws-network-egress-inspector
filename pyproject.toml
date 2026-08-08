@@ -15,6 +15,9 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 
+[project.scripts]
+egress-inspect = "egress_inspector.cli:main"
+
 [project.urls]
 Source = "https://github.com/bhassan89/aws-network-egress-inspector"
 
