@@ -1,15 +1,17 @@
-"""Table and JSON output."""
+"""Table, JSON and SARIF output."""
 
 from __future__ import annotations
 
 import json
 from collections import Counter
+from pathlib import PurePath
 from typing import TextIO
 
-from .findings import Finding, Severity
+from . import __version__
+from .findings import RULES, Finding, Severity
 from .routing import SubnetRouting
 
-FORMATS = ("table", "json")
+FORMATS = ("table", "json", "sarif")
 
 
 def _table(rows: list[list[str]], out: TextIO) -> None:
@@ -44,11 +46,85 @@ def as_json(findings: list[Finding], out: TextIO, source: str = "", region: str 
     out.write("\n")
 
 
+def _level(s: Severity) -> str:
+    if s >= Severity.HIGH:
+        return "error"
+    if s == Severity.MEDIUM:
+        return "warning"
+    return "note"
+
+
+_SECURITY_SEVERITY = {
+    Severity.CRITICAL: "9.5",
+    Severity.HIGH: "8.0",
+    Severity.MEDIUM: "5.5",
+    Severity.LOW: "3.0",
+    Severity.INFO: "0.0",
+}
+
+
+def sarif(findings: list[Finding], out: TextIO, source: str = "") -> None:
+    rules = [
+        {
+            "id": r.id,
+            "name": r.title,
+            "shortDescription": {"text": r.title},
+            "fullDescription": {"text": r.description},
+            "defaultConfiguration": {"level": _level(r.severity)},
+            "properties": {
+                "security-severity": _SECURITY_SEVERITY[r.severity],
+                "tags": ["security", "aws", "network"],
+            },
+        }
+        for r in RULES.values()
+    ]
+    results = []
+    for f in findings:
+        loc: dict = {
+            "logicalLocations": [
+                {"fullyQualifiedName": f"{f.vpc_id}/{f.resource}", "kind": "resource"}
+            ]
+        }
+        if source:
+            loc["physicalLocation"] = {"artifactLocation": {"uri": PurePath(source).as_posix()}}
+        results.append(
+            {
+                "ruleId": f.rule_id,
+                "level": _level(f.severity),
+                "message": {"text": f"{f.title}: {f.detail}"},
+                "locations": [loc],
+                "partialFingerprints": {"resource/v1": f"{f.rule_id}/{f.resource}/{f.detail}"},
+                "properties": {"security-severity": _SECURITY_SEVERITY[f.severity]},
+            }
+        )
+    doc = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "egress-inspect",
+                        "informationUri": "https://github.com/bhassan89/aws-network-egress-inspector",
+                        "version": __version__,
+                        "rules": rules,
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+    json.dump(doc, out, indent=2)
+    out.write("\n")
+
+
 def write(
     fmt: str, findings: list[Finding], out: TextIO, source: str = "", region: str = ""
 ) -> None:
     if fmt == "json":
         as_json(findings, out, source, region)
+    elif fmt == "sarif":
+        sarif(findings, out, source)
     else:
         table(findings, out)
 
