@@ -1,0 +1,347 @@
+{
+  "source": "tests/fixtures/realistic/vpc-prod.json",
+  "region": "eu-west-1",
+  "summary": {
+    "critical": 1,
+    "high": 4,
+    "medium": 4,
+    "low": 16,
+    "info": 0
+  },
+  "findings": [
+    {
+      "rule_id": "SG004",
+      "severity": "critical",
+      "resource": "sg-0deb000000000deb0",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0deb000000000deb0 (debug-ipv6) all protocols from ::/0",
+      "context": {
+        "interfaces": [
+          "eni-0deb00000000000b1"
+        ]
+      },
+      "title": "security group allows all traffic from the internet"
+    },
+    {
+      "rule_id": "SG002",
+      "severity": "high",
+      "resource": "sg-0b5700000000000b5",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0b5700000000000b5 (prod-bastion) ssh/22 from 0.0.0.0/0",
+      "context": {
+        "interfaces": [
+          "eni-0b5700000000000b1"
+        ]
+      },
+      "title": "security group allows admin ports from the internet"
+    },
+    {
+      "rule_id": "SG003",
+      "severity": "high",
+      "resource": "sg-0e1e000000000001e",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0e1e000000000001e (legacy-reporting) mysql/3306 from 0.0.0.0/0",
+      "context": {
+        "interfaces": [
+          "eni-0e1e00000000001aa"
+        ]
+      },
+      "title": "security group allows database ports from the internet"
+    },
+    {
+      "rule_id": "SG005",
+      "severity": "high",
+      "resource": "sg-0b5700000000000b5",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0b5700000000000b5 (prod-bastion) on eni-0b5700000000000b1 (34.240.12.7) in subnet-0a10000000000001a: tcp/22",
+      "context": {
+        "interfaces": [
+          "eni-0b5700000000000b1"
+        ]
+      },
+      "title": "internet-open security group on a reachable public interface"
+    },
+    {
+      "rule_id": "SG005",
+      "severity": "high",
+      "resource": "sg-0deb000000000deb0",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0deb000000000deb0 (debug-ipv6) on eni-0deb00000000000b1 (2a05:d018:1c4:5601:4a1f:9e2b:77c0:1d3e) in subnet-0a10000000000001b: all",
+      "context": {
+        "interfaces": [
+          "eni-0deb00000000000b1"
+        ]
+      },
+      "title": "internet-open security group on a reachable public interface"
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "medium",
+      "resource": "subnet-0a40000000000004a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "subnet-0a40000000000004a (prod-tools-a) uses main route table rtb-0m00000000000000a: 0.0.0.0/0 -> igw-0f3e2d1c0b9a87654",
+      "context": {
+        "route_table": "rtb-0m00000000000000a"
+      },
+      "title": "subnet is public through the main route table"
+    },
+    {
+      "rule_id": "VPCE001",
+      "severity": "medium",
+      "resource": "rtb-0b00000000000000b",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "no s3 gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b",
+      "context": {
+        "subnets": [
+          "subnet-0a20000000000002b"
+        ]
+      },
+      "title": "private subnets reach S3 through NAT, no gateway endpoint"
+    },
+    {
+      "rule_id": "VPCE001",
+      "severity": "medium",
+      "resource": "rtb-0e00000000000000a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "no s3 gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a",
+      "context": {
+        "subnets": [
+          "subnet-0a50000000000005a"
+        ]
+      },
+      "title": "private subnets reach S3 through NAT, no gateway endpoint"
+    },
+    {
+      "rule_id": "VPCE005",
+      "severity": "medium",
+      "resource": "vpce-0s3000000000000a1",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "s3 gateway endpoint vpce-0s3000000000000a1 policy allows * to any principal",
+      "context": {
+        "service": "s3"
+      },
+      "title": "endpoint policy allows full access"
+    },
+    {
+      "rule_id": "NACL001",
+      "severity": "low",
+      "resource": "acl-0d0000000000000a1",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "acl-0d0000000000000a1 [default] rule 100,101 allows all from 0.0.0.0/0,::/0, 7 subnet(s)",
+      "context": {
+        "subnets": [
+          "subnet-0a10000000000001a",
+          "subnet-0a10000000000001b",
+          "subnet-0a20000000000002a",
+          "subnet-0a20000000000002b",
+          "subnet-0a40000000000004a",
+          "subnet-0a50000000000005a",
+          "subnet-0a60000000000006c"
+        ]
+      },
+      "title": "network ACL allows all inbound traffic"
+    },
+    {
+      "rule_id": "NACL002",
+      "severity": "low",
+      "resource": "acl-0d0000000000000a1",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "acl-0d0000000000000a1 [default] rule 100,101 allows all to 0.0.0.0/0,::/0, 7 subnet(s)",
+      "context": {
+        "subnets": [
+          "subnet-0a10000000000001a",
+          "subnet-0a10000000000001b",
+          "subnet-0a20000000000002a",
+          "subnet-0a20000000000002b",
+          "subnet-0a40000000000004a",
+          "subnet-0a50000000000005a",
+          "subnet-0a60000000000006c"
+        ]
+      },
+      "title": "network ACL allows all outbound traffic"
+    },
+    {
+      "rule_id": "NET002",
+      "severity": "low",
+      "resource": "subnet-0a20000000000002a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "subnet-0a20000000000002a (prod-app-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0a00000000000000a",
+      "context": {
+        "route_table": "rtb-0a00000000000000a",
+        "nat": [
+          "nat-0a9b8c7d6e5f40312"
+        ]
+      },
+      "title": "private subnet has unrestricted IPv4 egress through NAT"
+    },
+    {
+      "rule_id": "NET002",
+      "severity": "low",
+      "resource": "subnet-0a20000000000002b",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "subnet-0a20000000000002b (prod-app-b) all public IPv4 -> nat-0b1c2d3e4f5a60798 via rtb-0b00000000000000b",
+      "context": {
+        "route_table": "rtb-0b00000000000000b",
+        "nat": [
+          "nat-0b1c2d3e4f5a60798"
+        ]
+      },
+      "title": "private subnet has unrestricted IPv4 egress through NAT"
+    },
+    {
+      "rule_id": "NET002",
+      "severity": "low",
+      "resource": "subnet-0a50000000000005a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "subnet-0a50000000000005a (prod-batch-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0e00000000000000a",
+      "context": {
+        "route_table": "rtb-0e00000000000000a",
+        "nat": [
+          "nat-0a9b8c7d6e5f40312"
+        ]
+      },
+      "title": "private subnet has unrestricted IPv4 egress through NAT"
+    },
+    {
+      "rule_id": "NET004",
+      "severity": "low",
+      "resource": "eni-0f7a00000000003bb",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "18.203.44.5 on eni-0f7a00000000003bb in subnet-0a30000000000003b (prod-data-b), class isolated",
+      "context": {
+        "subnet": "subnet-0a30000000000003b"
+      },
+      "title": "network interface with a public IP in a subnet without an internet gateway route"
+    },
+    {
+      "rule_id": "SG001",
+      "severity": "low",
+      "resource": "sg-0a9900000000000a9",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0a9900000000000a9 (prod-app) all protocols to 0.0.0.0/0",
+      "context": {
+        "interfaces": [
+          "eni-0a99000000000001a",
+          "eni-0a99000000000002b"
+        ]
+      },
+      "title": "security group allows all egress to the internet"
+    },
+    {
+      "rule_id": "SG001",
+      "severity": "low",
+      "resource": "sg-0d0000000000000d1",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0d0000000000000d1 (default) all protocols to 0.0.0.0/0",
+      "context": {
+        "interfaces": [
+          "eni-0f7a00000000003bb"
+        ]
+      },
+      "title": "security group allows all egress to the internet"
+    },
+    {
+      "rule_id": "SG001",
+      "severity": "low",
+      "resource": "sg-0deb000000000deb0",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0deb000000000deb0 (debug-ipv6) all protocols to 0.0.0.0/0",
+      "context": {
+        "interfaces": [
+          "eni-0deb00000000000b1"
+        ]
+      },
+      "title": "security group allows all egress to the internet"
+    },
+    {
+      "rule_id": "SG001",
+      "severity": "low",
+      "resource": "sg-0e1e000000000001e",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sg-0e1e000000000001e (legacy-reporting) all protocols to 0.0.0.0/0",
+      "context": {
+        "interfaces": [
+          "eni-0e1e00000000001aa"
+        ]
+      },
+      "title": "security group allows all egress to the internet"
+    },
+    {
+      "rule_id": "VPCE002",
+      "severity": "low",
+      "resource": "rtb-0a00000000000000a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "no dynamodb gateway endpoint on rtb-0a00000000000000a, used by subnet-0a20000000000002a",
+      "context": {
+        "subnets": [
+          "subnet-0a20000000000002a"
+        ]
+      },
+      "title": "private subnets reach DynamoDB through NAT, no gateway endpoint"
+    },
+    {
+      "rule_id": "VPCE002",
+      "severity": "low",
+      "resource": "rtb-0b00000000000000b",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "no dynamodb gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b",
+      "context": {
+        "subnets": [
+          "subnet-0a20000000000002b"
+        ]
+      },
+      "title": "private subnets reach DynamoDB through NAT, no gateway endpoint"
+    },
+    {
+      "rule_id": "VPCE002",
+      "severity": "low",
+      "resource": "rtb-0e00000000000000a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "no dynamodb gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a",
+      "context": {
+        "subnets": [
+          "subnet-0a50000000000005a"
+        ]
+      },
+      "title": "private subnets reach DynamoDB through NAT, no gateway endpoint"
+    },
+    {
+      "rule_id": "VPCE003",
+      "severity": "low",
+      "resource": "vpc-0a1b2c3d4e5f60718",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "no ecr.dkr interface endpoint, 3 private subnet(s) use NAT",
+      "context": {
+        "service": "ecr.dkr",
+        "subnets": [
+          "subnet-0a20000000000002a",
+          "subnet-0a20000000000002b",
+          "subnet-0a50000000000005a"
+        ]
+      },
+      "title": "no interface endpoint for a service private workloads call"
+    },
+    {
+      "rule_id": "VPCE004",
+      "severity": "low",
+      "resource": "vpce-0ec5000000000000a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "ecr.api endpoint vpce-0ec5000000000000a has private DNS disabled",
+      "context": {
+        "service": "ecr.api"
+      },
+      "title": "interface endpoint has private DNS disabled"
+    },
+    {
+      "rule_id": "VPCE005",
+      "severity": "low",
+      "resource": "vpce-0575000000000000a",
+      "vpc_id": "vpc-0a1b2c3d4e5f60718",
+      "detail": "sts interface endpoint vpce-0575000000000000a policy allows * to any principal",
+      "context": {
+        "service": "sts"
+      },
+      "title": "endpoint policy allows full access"
+    }
+  ]
+}

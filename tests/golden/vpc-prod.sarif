@@ -1,0 +1,1055 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "egress-inspect",
+          "informationUri": "https://github.com/bhassan89/aws-network-egress-inspector",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "NET001",
+              "name": "subnet is public through the main route table",
+              "shortDescription": {
+                "text": "subnet is public through the main route table"
+              },
+              "fullDescription": {
+                "text": "The subnet has no explicit route table association, so it uses the VPC main route table, and that table sends 0.0.0.0/0 or ::/0 to an internet gateway. Every new subnet created in this VPC will be public too unless someone remembers to associate it."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "NET002",
+              "name": "private subnet has unrestricted IPv4 egress through NAT",
+              "shortDescription": {
+                "text": "private subnet has unrestricted IPv4 egress through NAT"
+              },
+              "fullDescription": {
+                "text": "The subnet has no internet gateway route but sends 0.0.0.0/0 to a NAT gateway or NAT instance. Anything running there can reach any host on the internet, which is the usual exfiltration and command-and-control path."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "NET003",
+              "name": "private subnet has unrestricted IPv6 egress",
+              "shortDescription": {
+                "text": "private subnet has unrestricted IPv6 egress"
+              },
+              "fullDescription": {
+                "text": "The subnet sends ::/0 to an egress-only internet gateway. Outbound IPv6 is as open as NAT, and is often forgotten when egress is filtered on IPv4 only."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "NET004",
+              "name": "network interface with a public IP in a subnet without an internet gateway route",
+              "shortDescription": {
+                "text": "network interface with a public IP in a subnet without an internet gateway route"
+              },
+              "fullDescription": {
+                "text": "The address is not reachable today, but it becomes reachable the moment someone adds an internet gateway route to the subnet's route table."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "SG001",
+              "name": "security group allows all egress to the internet",
+              "shortDescription": {
+                "text": "security group allows all egress to the internet"
+              },
+              "fullDescription": {
+                "text": "An egress rule allows all protocols and ports to 0.0.0.0/0 or ::/0. This is the AWS default for new groups."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "SG002",
+              "name": "security group allows admin ports from the internet",
+              "shortDescription": {
+                "text": "security group allows admin ports from the internet"
+              },
+              "fullDescription": {
+                "text": "SSH, RDP or WinRM is open to the whole IPv4 or IPv6 internet."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "SG003",
+              "name": "security group allows database ports from the internet",
+              "shortDescription": {
+                "text": "security group allows database ports from the internet"
+              },
+              "fullDescription": {
+                "text": "A database or cache port (MySQL, PostgreSQL, MSSQL, Oracle, Redis, MongoDB, Elasticsearch, Redshift, Memcached, Cassandra) is open to the whole internet."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "SG004",
+              "name": "security group allows all traffic from the internet",
+              "shortDescription": {
+                "text": "security group allows all traffic from the internet"
+              },
+              "fullDescription": {
+                "text": "An ingress rule (or a set of rules) allows every protocol and port from the whole IPv4 or IPv6 internet."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "SG005",
+              "name": "internet-open security group on a reachable public interface",
+              "shortDescription": {
+                "text": "internet-open security group on a reachable public interface"
+              },
+              "fullDescription": {
+                "text": "The group allows non-web ports from the internet and is attached to a network interface that has a public address in a subnet routed to an internet gateway. Unlike SG002-SG004 this is an actual exposure, not just a risky rule."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "NACL001",
+              "name": "network ACL allows all inbound traffic",
+              "shortDescription": {
+                "text": "network ACL allows all inbound traffic"
+              },
+              "fullDescription": {
+                "text": "First-match evaluation of the inbound entries allows every protocol from the whole internet. This is what the default network ACL does."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "NACL002",
+              "name": "network ACL allows all outbound traffic",
+              "shortDescription": {
+                "text": "network ACL allows all outbound traffic"
+              },
+              "fullDescription": {
+                "text": "First-match evaluation of the outbound entries allows every protocol to the whole internet."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "VPCE001",
+              "name": "private subnets reach S3 through NAT, no gateway endpoint",
+              "shortDescription": {
+                "text": "private subnets reach S3 through NAT, no gateway endpoint"
+              },
+              "fullDescription": {
+                "text": "The route table sends internet traffic to NAT and has no S3 gateway endpoint. S3 traffic leaves through NAT, costs NAT processing, and cannot be restricted with an endpoint policy or aws:SourceVpce conditions."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "VPCE002",
+              "name": "private subnets reach DynamoDB through NAT, no gateway endpoint",
+              "shortDescription": {
+                "text": "private subnets reach DynamoDB through NAT, no gateway endpoint"
+              },
+              "fullDescription": {
+                "text": "The route table sends internet traffic to NAT and has no DynamoDB gateway endpoint."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "VPCE003",
+              "name": "no interface endpoint for a service private workloads call",
+              "shortDescription": {
+                "text": "no interface endpoint for a service private workloads call"
+              },
+              "fullDescription": {
+                "text": "The VPC has private subnets with NAT egress but no interface endpoint for STS or ECR. Credential and image pulls go over the internet path."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "VPCE004",
+              "name": "interface endpoint has private DNS disabled",
+              "shortDescription": {
+                "text": "interface endpoint has private DNS disabled"
+              },
+              "fullDescription": {
+                "text": "The endpoint exists, but the regional service hostname still resolves to public addresses, so SDKs and the container runtime keep using NAT unless configured with the endpoint's own DNS name."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "VPCE005",
+              "name": "endpoint policy allows full access",
+              "shortDescription": {
+                "text": "endpoint policy allows full access"
+              },
+              "fullDescription": {
+                "text": "The endpoint policy allows any principal to perform any action on any resource with no condition. For S3 this means the endpoint can be used to copy data to buckets in other accounts."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SG004",
+          "level": "error",
+          "message": {
+            "text": "security group allows all traffic from the internet: sg-0deb000000000deb0 (debug-ipv6) all protocols from ::/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0deb000000000deb0",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG004/sg-0deb000000000deb0/sg-0deb000000000deb0 (debug-ipv6) all protocols from ::/0"
+          },
+          "properties": {
+            "security-severity": "9.5"
+          }
+        },
+        {
+          "ruleId": "SG002",
+          "level": "error",
+          "message": {
+            "text": "security group allows admin ports from the internet: sg-0b5700000000000b5 (prod-bastion) ssh/22 from 0.0.0.0/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0b5700000000000b5",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG002/sg-0b5700000000000b5/sg-0b5700000000000b5 (prod-bastion) ssh/22 from 0.0.0.0/0"
+          },
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "SG003",
+          "level": "error",
+          "message": {
+            "text": "security group allows database ports from the internet: sg-0e1e000000000001e (legacy-reporting) mysql/3306 from 0.0.0.0/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0e1e000000000001e",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG003/sg-0e1e000000000001e/sg-0e1e000000000001e (legacy-reporting) mysql/3306 from 0.0.0.0/0"
+          },
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "SG005",
+          "level": "error",
+          "message": {
+            "text": "internet-open security group on a reachable public interface: sg-0b5700000000000b5 (prod-bastion) on eni-0b5700000000000b1 (34.240.12.7) in subnet-0a10000000000001a: tcp/22"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0b5700000000000b5",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG005/sg-0b5700000000000b5/sg-0b5700000000000b5 (prod-bastion) on eni-0b5700000000000b1 (34.240.12.7) in subnet-0a10000000000001a: tcp/22"
+          },
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "SG005",
+          "level": "error",
+          "message": {
+            "text": "internet-open security group on a reachable public interface: sg-0deb000000000deb0 (debug-ipv6) on eni-0deb00000000000b1 (2a05:d018:1c4:5601:4a1f:9e2b:77c0:1d3e) in subnet-0a10000000000001b: all"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0deb000000000deb0",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG005/sg-0deb000000000deb0/sg-0deb000000000deb0 (debug-ipv6) on eni-0deb00000000000b1 (2a05:d018:1c4:5601:4a1f:9e2b:77c0:1d3e) in subnet-0a10000000000001b: all"
+          },
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "NET001",
+          "level": "warning",
+          "message": {
+            "text": "subnet is public through the main route table: subnet-0a40000000000004a (prod-tools-a) uses main route table rtb-0m00000000000000a: 0.0.0.0/0 -> igw-0f3e2d1c0b9a87654"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/subnet-0a40000000000004a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET001/subnet-0a40000000000004a/subnet-0a40000000000004a (prod-tools-a) uses main route table rtb-0m00000000000000a: 0.0.0.0/0 -> igw-0f3e2d1c0b9a87654"
+          },
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "VPCE001",
+          "level": "warning",
+          "message": {
+            "text": "private subnets reach S3 through NAT, no gateway endpoint: no s3 gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/rtb-0b00000000000000b",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE001/rtb-0b00000000000000b/no s3 gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b"
+          },
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "VPCE001",
+          "level": "warning",
+          "message": {
+            "text": "private subnets reach S3 through NAT, no gateway endpoint: no s3 gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/rtb-0e00000000000000a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE001/rtb-0e00000000000000a/no s3 gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a"
+          },
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "VPCE005",
+          "level": "warning",
+          "message": {
+            "text": "endpoint policy allows full access: s3 gateway endpoint vpce-0s3000000000000a1 policy allows * to any principal"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/vpce-0s3000000000000a1",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE005/vpce-0s3000000000000a1/s3 gateway endpoint vpce-0s3000000000000a1 policy allows * to any principal"
+          },
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "NACL001",
+          "level": "note",
+          "message": {
+            "text": "network ACL allows all inbound traffic: acl-0d0000000000000a1 [default] rule 100,101 allows all from 0.0.0.0/0,::/0, 7 subnet(s)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/acl-0d0000000000000a1",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NACL001/acl-0d0000000000000a1/acl-0d0000000000000a1 [default] rule 100,101 allows all from 0.0.0.0/0,::/0, 7 subnet(s)"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "NACL002",
+          "level": "note",
+          "message": {
+            "text": "network ACL allows all outbound traffic: acl-0d0000000000000a1 [default] rule 100,101 allows all to 0.0.0.0/0,::/0, 7 subnet(s)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/acl-0d0000000000000a1",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NACL002/acl-0d0000000000000a1/acl-0d0000000000000a1 [default] rule 100,101 allows all to 0.0.0.0/0,::/0, 7 subnet(s)"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "NET002",
+          "level": "note",
+          "message": {
+            "text": "private subnet has unrestricted IPv4 egress through NAT: subnet-0a20000000000002a (prod-app-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0a00000000000000a"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/subnet-0a20000000000002a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET002/subnet-0a20000000000002a/subnet-0a20000000000002a (prod-app-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0a00000000000000a"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "NET002",
+          "level": "note",
+          "message": {
+            "text": "private subnet has unrestricted IPv4 egress through NAT: subnet-0a20000000000002b (prod-app-b) all public IPv4 -> nat-0b1c2d3e4f5a60798 via rtb-0b00000000000000b"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/subnet-0a20000000000002b",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET002/subnet-0a20000000000002b/subnet-0a20000000000002b (prod-app-b) all public IPv4 -> nat-0b1c2d3e4f5a60798 via rtb-0b00000000000000b"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "NET002",
+          "level": "note",
+          "message": {
+            "text": "private subnet has unrestricted IPv4 egress through NAT: subnet-0a50000000000005a (prod-batch-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0e00000000000000a"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/subnet-0a50000000000005a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET002/subnet-0a50000000000005a/subnet-0a50000000000005a (prod-batch-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0e00000000000000a"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "NET004",
+          "level": "note",
+          "message": {
+            "text": "network interface with a public IP in a subnet without an internet gateway route: 18.203.44.5 on eni-0f7a00000000003bb in subnet-0a30000000000003b (prod-data-b), class isolated"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/eni-0f7a00000000003bb",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET004/eni-0f7a00000000003bb/18.203.44.5 on eni-0f7a00000000003bb in subnet-0a30000000000003b (prod-data-b), class isolated"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "SG001",
+          "level": "note",
+          "message": {
+            "text": "security group allows all egress to the internet: sg-0a9900000000000a9 (prod-app) all protocols to 0.0.0.0/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0a9900000000000a9",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG001/sg-0a9900000000000a9/sg-0a9900000000000a9 (prod-app) all protocols to 0.0.0.0/0"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "SG001",
+          "level": "note",
+          "message": {
+            "text": "security group allows all egress to the internet: sg-0d0000000000000d1 (default) all protocols to 0.0.0.0/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0d0000000000000d1",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG001/sg-0d0000000000000d1/sg-0d0000000000000d1 (default) all protocols to 0.0.0.0/0"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "SG001",
+          "level": "note",
+          "message": {
+            "text": "security group allows all egress to the internet: sg-0deb000000000deb0 (debug-ipv6) all protocols to 0.0.0.0/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0deb000000000deb0",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG001/sg-0deb000000000deb0/sg-0deb000000000deb0 (debug-ipv6) all protocols to 0.0.0.0/0"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "SG001",
+          "level": "note",
+          "message": {
+            "text": "security group allows all egress to the internet: sg-0e1e000000000001e (legacy-reporting) all protocols to 0.0.0.0/0"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/sg-0e1e000000000001e",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "SG001/sg-0e1e000000000001e/sg-0e1e000000000001e (legacy-reporting) all protocols to 0.0.0.0/0"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "VPCE002",
+          "level": "note",
+          "message": {
+            "text": "private subnets reach DynamoDB through NAT, no gateway endpoint: no dynamodb gateway endpoint on rtb-0a00000000000000a, used by subnet-0a20000000000002a"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/rtb-0a00000000000000a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE002/rtb-0a00000000000000a/no dynamodb gateway endpoint on rtb-0a00000000000000a, used by subnet-0a20000000000002a"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "VPCE002",
+          "level": "note",
+          "message": {
+            "text": "private subnets reach DynamoDB through NAT, no gateway endpoint: no dynamodb gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/rtb-0b00000000000000b",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE002/rtb-0b00000000000000b/no dynamodb gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "VPCE002",
+          "level": "note",
+          "message": {
+            "text": "private subnets reach DynamoDB through NAT, no gateway endpoint: no dynamodb gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/rtb-0e00000000000000a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE002/rtb-0e00000000000000a/no dynamodb gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "VPCE003",
+          "level": "note",
+          "message": {
+            "text": "no interface endpoint for a service private workloads call: no ecr.dkr interface endpoint, 3 private subnet(s) use NAT"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/vpc-0a1b2c3d4e5f60718",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE003/vpc-0a1b2c3d4e5f60718/no ecr.dkr interface endpoint, 3 private subnet(s) use NAT"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "VPCE004",
+          "level": "note",
+          "message": {
+            "text": "interface endpoint has private DNS disabled: ecr.api endpoint vpce-0ec5000000000000a has private DNS disabled"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/vpce-0ec5000000000000a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE004/vpce-0ec5000000000000a/ecr.api endpoint vpce-0ec5000000000000a has private DNS disabled"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "VPCE005",
+          "level": "note",
+          "message": {
+            "text": "endpoint policy allows full access: sts interface endpoint vpce-0575000000000000a policy allows * to any principal"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/vpce-0575000000000000a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "VPCE005/vpce-0575000000000000a/sts interface endpoint vpce-0575000000000000a policy allows * to any principal"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        }
+      ]
+    }
+  ]
+}
