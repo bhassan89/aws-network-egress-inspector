@@ -51,10 +51,16 @@ class SubnetRouting:
         return [n for n in self.effective.get(kind, []) if n.version == version]
 
     def unrestricted(self, kind: str, version: int) -> bool:
-        """True if every public address of that IP version goes to `kind`."""
-        public = PUBLIC4 if version == 4 else PUBLIC6
+        """True if every public address of that IP version goes to `kind`.
+
+        Addresses routed `local` are left out: VPC IPv6 ranges (and the odd
+        VPC using public IPv4 space) are public but never leave the VPC.
+        """
+        public = cidr.subtract(
+            PUBLIC4 if version == 4 else PUBLIC6, self.effective.get("local", [])
+        )
         mine = self.reaches(kind, version)
-        return bool(mine) and all(cidr.covers(mine, p) for p in public)
+        return bool(mine) and cidr.covers_all(mine, public)
 
     @property
     def nat_egress(self) -> bool:

@@ -742,6 +742,62 @@
           }
         },
         {
+          "ruleId": "NET003",
+          "level": "note",
+          "message": {
+            "text": "private subnet has unrestricted IPv6 egress: subnet-0a20000000000002a (prod-app-a) all public IPv6 -> eigw-04c3b2a1f0e9d8c7b via rtb-0a00000000000000a"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/subnet-0a20000000000002a",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET003/subnet-0a20000000000002a/subnet-0a20000000000002a (prod-app-a) all public IPv6 -> eigw-04c3b2a1f0e9d8c7b via rtb-0a00000000000000a"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "NET003",
+          "level": "note",
+          "message": {
+            "text": "private subnet has unrestricted IPv6 egress: subnet-0a20000000000002b (prod-app-b) all public IPv6 -> eigw-04c3b2a1f0e9d8c7b via rtb-0b00000000000000b"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "vpc-0a1b2c3d4e5f60718/subnet-0a20000000000002b",
+                  "kind": "resource"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/realistic/vpc-prod.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "resource/v1": "NET003/subnet-0a20000000000002b/subnet-0a20000000000002b (prod-app-b) all public IPv6 -> eigw-04c3b2a1f0e9d8c7b via rtb-0b00000000000000b"
+          },
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
           "ruleId": "NET004",
           "level": "note",
           "message": {
