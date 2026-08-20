@@ -59,6 +59,12 @@ def test_blackhole_routes_are_ignored():
     assert parse_routes(rtb) == []
 
 
+def test_ipv6_egress_only_excludes_vpc_range():
+    r = classes("routes/bad.json")["private-v6"]
+    assert r.eigw_egress
+    assert not r.nat_egress
+
+
 def test_prefix_list_routes_skipped():
     rtb = {
         "Routes": [

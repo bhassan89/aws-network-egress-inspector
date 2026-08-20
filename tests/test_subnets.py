@@ -9,6 +9,7 @@ def test_bad_routes(scan):
         "subnet-000000000000nat",
         "subnet-0000000000split",
     ]
+    assert [f.resource for f in got["NET003"]] == ["subnet-00000000000eigw"]
     assert [f.resource for f in got["NET004"]] == ["eni-00000000000strayip"]
     assert "3.250.1.9" in got["NET004"][0].detail
 
@@ -27,5 +28,9 @@ def test_realistic(scan):
         "subnet-0a20000000000002a",
         "subnet-0a20000000000002b",
         "subnet-0a50000000000005a",
+    }
+    assert {f.resource for f in got["NET003"]} == {
+        "subnet-0a20000000000002a",
+        "subnet-0a20000000000002b",
     }
     assert [f.resource for f in got["NET004"]] == ["eni-0f7a00000000003bb"]
