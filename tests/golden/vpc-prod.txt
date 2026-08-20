@@ -13,6 +13,8 @@ low       NACL002  acl-0d0000000000000a1     vpc-0a1b2c3d4e5f60718  acl-0d000000
 low       NET002   subnet-0a20000000000002a  vpc-0a1b2c3d4e5f60718  subnet-0a20000000000002a (prod-app-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0a00000000000000a
 low       NET002   subnet-0a20000000000002b  vpc-0a1b2c3d4e5f60718  subnet-0a20000000000002b (prod-app-b) all public IPv4 -> nat-0b1c2d3e4f5a60798 via rtb-0b00000000000000b
 low       NET002   subnet-0a50000000000005a  vpc-0a1b2c3d4e5f60718  subnet-0a50000000000005a (prod-batch-a) all public IPv4 -> nat-0a9b8c7d6e5f40312 via rtb-0e00000000000000a
+low       NET003   subnet-0a20000000000002a  vpc-0a1b2c3d4e5f60718  subnet-0a20000000000002a (prod-app-a) all public IPv6 -> eigw-04c3b2a1f0e9d8c7b via rtb-0a00000000000000a
+low       NET003   subnet-0a20000000000002b  vpc-0a1b2c3d4e5f60718  subnet-0a20000000000002b (prod-app-b) all public IPv6 -> eigw-04c3b2a1f0e9d8c7b via rtb-0b00000000000000b
 low       NET004   eni-0f7a00000000003bb     vpc-0a1b2c3d4e5f60718  18.203.44.5 on eni-0f7a00000000003bb in subnet-0a30000000000003b (prod-data-b), class isolated
 low       SG001    sg-0a9900000000000a9      vpc-0a1b2c3d4e5f60718  sg-0a9900000000000a9 (prod-app) all protocols to 0.0.0.0/0
 low       SG001    sg-0d0000000000000d1      vpc-0a1b2c3d4e5f60718  sg-0d0000000000000d1 (default) all protocols to 0.0.0.0/0
