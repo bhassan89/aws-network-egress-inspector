@@ -174,6 +174,45 @@ _rules = [
         "no condition. For S3 this means the endpoint can be used to copy data to buckets in "
         "other accounts.",
     ),
+    RuleInfo(
+        "DRIFT001",
+        "subnet became public",
+        Severity.HIGH,
+        "The subnet was private (or did not exist) in the baseline and now routes to an "
+        "internet gateway.",
+    ),
+    RuleInfo(
+        "DRIFT002",
+        "security group ingress widened",
+        Severity.MEDIUM,
+        "Ingress now allows addresses or ports that no baseline rule of the same group allowed.",
+    ),
+    RuleInfo(
+        "DRIFT003",
+        "security group egress widened",
+        Severity.LOW,
+        "Egress now allows addresses or ports that no baseline rule of the same group allowed.",
+    ),
+    RuleInfo(
+        "DRIFT004",
+        "new public IP on a network interface",
+        Severity.MEDIUM,
+        "The interface had no public address in the baseline (or did not exist) and has one now.",
+    ),
+    RuleInfo(
+        "DRIFT005",
+        "network ACL allow rules widened",
+        Severity.LOW,
+        "An allow entry now covers addresses or ports that no baseline allow entry in the same "
+        "direction covered. Entry order is not compared.",
+    ),
+    RuleInfo(
+        "DRIFT006",
+        "private subnet egress path changed",
+        Severity.MEDIUM,
+        "A private subnet gained a default route to NAT or lost a gateway endpoint it had in "
+        "the baseline, so more traffic now leaves through NAT.",
+    ),
 ]
 
 RULES: dict[str, RuleInfo] = {r.id: r for r in _rules}

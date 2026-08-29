@@ -153,3 +153,16 @@ def check(snap: Snapshot, routing: list[SubnetRouting]) -> list[Finding]:
             )
         )
     return out
+
+
+def gateway_services(snap: Snapshot, route_table_id: str | None) -> set[str]:
+    """Services with a live gateway endpoint attached to the route table."""
+    if not route_table_id:
+        return set()
+    return {
+        service(e.get("ServiceName"))
+        for e in snap.endpoints
+        if _live(e)
+        and e.get("VpcEndpointType", "Gateway") == "Gateway"
+        and route_table_id in (e.get("RouteTableIds") or [])
+    }

@@ -344,6 +344,132 @@
                   "network"
                 ]
               }
+            },
+            {
+              "id": "DRIFT001",
+              "name": "subnet became public",
+              "shortDescription": {
+                "text": "subnet became public"
+              },
+              "fullDescription": {
+                "text": "The subnet was private (or did not exist) in the baseline and now routes to an internet gateway."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "DRIFT002",
+              "name": "security group ingress widened",
+              "shortDescription": {
+                "text": "security group ingress widened"
+              },
+              "fullDescription": {
+                "text": "Ingress now allows addresses or ports that no baseline rule of the same group allowed."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "DRIFT003",
+              "name": "security group egress widened",
+              "shortDescription": {
+                "text": "security group egress widened"
+              },
+              "fullDescription": {
+                "text": "Egress now allows addresses or ports that no baseline rule of the same group allowed."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "DRIFT004",
+              "name": "new public IP on a network interface",
+              "shortDescription": {
+                "text": "new public IP on a network interface"
+              },
+              "fullDescription": {
+                "text": "The interface had no public address in the baseline (or did not exist) and has one now."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "DRIFT005",
+              "name": "network ACL allow rules widened",
+              "shortDescription": {
+                "text": "network ACL allow rules widened"
+              },
+              "fullDescription": {
+                "text": "An allow entry now covers addresses or ports that no baseline allow entry in the same direction covered. Entry order is not compared."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
+            },
+            {
+              "id": "DRIFT006",
+              "name": "private subnet egress path changed",
+              "shortDescription": {
+                "text": "private subnet egress path changed"
+              },
+              "fullDescription": {
+                "text": "A private subnet gained a default route to NAT or lost a gateway endpoint it had in the baseline, so more traffic now leaves through NAT."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "aws",
+                  "network"
+                ]
+              }
             }
           ]
         }
