@@ -7,6 +7,7 @@ logic for "which addresses can reach this port".
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 
 from . import cidr
@@ -153,4 +154,84 @@ def world_open_ports(perms: list[Perm]) -> list[str]:
             s = p.ports()
             if s not in out:
                 out.append(s)
+    return out
+
+
+@dataclass(frozen=True)
+class Widening:
+    protocol: str
+    from_port: int
+    to_port: int
+    added: tuple  # newly allowed networks
+    now: tuple = ()  # everything allowed for this segment after the change
+    before: tuple = ()  # what the baseline allowed for it
+
+    def ports(self) -> str:
+        return Perm(self.protocol, self.from_port, self.to_port, cidr.WORLD4).ports()
+
+
+def widened(old: list[Perm], new: list[Perm]) -> list[Widening]:
+    """What `new` allows that `old` did not.
+
+    Per protocol, the port space is cut at every rule boundary (old and new),
+    so each segment is either fully inside or fully outside any rule. For each
+    segment the old addresses are subtracted from the union of the new ones;
+    whatever is left is new exposure. Protocol "all" is only covered by an old
+    "all" rule, not by a mix of tcp and udp rules.
+    """
+    old = [o for o in old if o.allow]
+    new = [n for n in new if n.allow]
+    out: list[Widening] = []
+    for proto in sorted({n.protocol for n in new}):
+        mine = [n for n in new if n.protocol == proto]
+        cuts = set()
+        for p in mine + old:
+            cuts.update((p.from_port, p.to_port + 1))
+        edges = sorted(c for c in cuts if 0 <= c <= 65536)
+        for lo, nxt in itertools.pairwise(edges):
+            hi = nxt - 1
+            now = [n.net for n in mine if n.from_port <= lo and hi <= n.to_port]
+            if not now:
+                continue
+            if proto == "all":
+                had = [o.net for o in old if o.protocol == "all"]
+            else:
+                had = [o.net for o in old if o.covers_ports(proto, lo, hi)]
+            added = cidr.subtract(now, had)
+            if added:
+                out.append(
+                    Widening(
+                        proto,
+                        lo,
+                        hi,
+                        tuple(added),
+                        tuple(cidr.collapse(now)),
+                        tuple(cidr.collapse(had)),
+                    )
+                )
+    return _merge(out)
+
+
+def _merge(ws: list[Widening]) -> list[Widening]:
+    """Join adjacent port segments with identical added addresses."""
+    ws = sorted(ws, key=lambda w: (w.protocol, w.from_port, w.to_port))
+    out: list[Widening] = []
+    for w in ws:
+        if out:
+            last = out[-1]
+            if (
+                last.protocol == w.protocol
+                and last.to_port + 1 >= w.from_port
+                and (last.added, last.now, last.before) == (w.added, w.now, w.before)
+            ):
+                out[-1] = Widening(
+                    w.protocol,
+                    last.from_port,
+                    max(last.to_port, w.to_port),
+                    w.added,
+                    w.now,
+                    w.before,
+                )
+                continue
+        out.append(w)
     return out

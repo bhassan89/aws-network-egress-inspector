@@ -8,6 +8,7 @@ from egress_inspector import __version__
 from egress_inspector.cli import EXIT_ERROR, EXIT_FINDINGS, run
 
 REAL = str(fixture("realistic/vpc-prod.json"))
+BASE = str(fixture("realistic/vpc-prod-baseline.json"))
 
 
 def cli(*argv):
@@ -53,6 +54,13 @@ def test_vpc_filter():
     code, out, _ = cli("scan", REAL, "--vpc", "vpc-doesnotexist")
     assert code == 0
     assert out == "no findings\n"
+
+
+def test_drift_command():
+    code, out, _ = cli("drift", "--baseline", BASE, REAL, "-o", "sarif", "--fail-on", "high")
+    assert code == EXIT_FINDINGS
+    rules = {r["ruleId"] for r in json.loads(out)["runs"][0]["results"]}
+    assert rules == {"DRIFT001", "DRIFT002", "DRIFT003", "DRIFT004", "DRIFT005", "DRIFT006"}
 
 
 def test_subnets_command():

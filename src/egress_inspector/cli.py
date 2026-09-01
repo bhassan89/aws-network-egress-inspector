@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import TextIO
 
-from . import __version__, checks, report
+from . import __version__, checks, drift, report
 from .findings import Finding, Severity
 from .routing import analyse
 from .snapshot import Snapshot, SnapshotError, load
@@ -56,6 +56,12 @@ def parser() -> argparse.ArgumentParser:
     _common(s)
     _filters(s)
 
+    d = sub.add_parser("drift", help="report exposure added since a baseline snapshot")
+    d.add_argument("snapshot", help="current snapshot")
+    d.add_argument("--baseline", required=True, help="baseline snapshot to compare against")
+    _common(d)
+    _filters(d)
+
     n = sub.add_parser("subnets", help="show how each subnet is classified and why")
     n.add_argument("snapshot")
     _common(n, formats=("table", "json"))
@@ -95,6 +101,9 @@ def run(argv: list[str] | None = None, out: TextIO | None = None, err: TextIO | 
             return 0
         if args.command == "scan":
             return _finish(args, checks.run(snap), snap, out)
+        if args.command == "drift":
+            base = _load(args.baseline, args.vpc)
+            return _finish(args, drift.compare(base, snap), snap, out)
     except SnapshotError as e:
         err.write(f"egress-inspect: {e}\n")
         return EXIT_ERROR
