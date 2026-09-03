@@ -18,4 +18,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e '.[dev]'
       - run: ruff check .
+      - run: ruff format --check .
       - run: pytest -q
+      - name: scan own fixtures
+        run: egress-inspect scan tests/fixtures/realistic/vpc-prod.json -o sarif > /dev/null
