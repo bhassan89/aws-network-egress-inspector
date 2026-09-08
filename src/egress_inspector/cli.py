@@ -66,6 +66,12 @@ def parser() -> argparse.ArgumentParser:
     n.add_argument("snapshot")
     _common(n, formats=("table", "json"))
 
+    c = sub.add_parser("collect", help="write a snapshot from a live account (needs boto3)")
+    c.add_argument("--profile")
+    c.add_argument("--region")
+    c.add_argument("--vpc-id", action="append", dest="vpc_ids", metavar="VPC_ID")
+    c.add_argument("-w", "--write", metavar="FILE", help="output file (default stdout)")
+
     sub.add_parser("version", help="print the version")
     return p
 
@@ -91,6 +97,20 @@ def run(argv: list[str] | None = None, out: TextIO | None = None, err: TextIO | 
         if args.command == "version":
             out.write(f"egress-inspect {__version__}\n")
             return 0
+        if args.command == "collect":
+            from .collect import CollectError, collect
+
+            try:
+                if args.write:
+                    with open(args.write, "w", encoding="utf-8") as fh:
+                        collect(fh, args.profile, args.region, args.vpc_ids)
+                else:
+                    collect(out, args.profile, args.region, args.vpc_ids)
+            except CollectError as e:
+                err.write(f"egress-inspect: {e}\n")
+                return EXIT_ERROR
+            return 0
+
         snap = _load(args.snapshot, args.vpc)
         if args.command == "subnets":
             routing = analyse(snap)
