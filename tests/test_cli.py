@@ -84,3 +84,19 @@ def test_missing_snapshot(tmp_path):
 
 def test_version():
     assert cli("version")[1] == f"egress-inspect {__version__}\n"
+
+
+def test_collect_without_boto3(monkeypatch):
+    import builtins
+
+    real = builtins.__import__
+
+    def fake(name, *a, **kw):
+        if name == "boto3":
+            raise ImportError(name)
+        return real(name, *a, **kw)
+
+    monkeypatch.setattr(builtins, "__import__", fake)
+    code, _, err = cli("collect", "--region", "eu-west-1")
+    assert code == EXIT_ERROR
+    assert "pip install" in err
