@@ -102,8 +102,19 @@ def size(nets: Iterable[Network]) -> int:
 
 
 def has_public(nets: Iterable[Network]) -> bool:
-    """True if any address in the set is outside private/reserved space."""
-    return any(not n.is_private for n in collapse(list(nets)))
+    """True if any address in the set is outside private/reserved space.
+
+    Before Python 3.13, is_private on a network only checked the first and
+    last address, so 0.0.0.0/0 (0.0.0.0 and 255.255.255.255 are both
+    reserved) came out private. Subtracting the private ranges gives the same
+    answer on every version.
+    """
+    nets = collapse(list(nets))
+    for version, private in ((4, _PRIVATE4), (6, _PRIVATE6)):
+        mine = [n for n in nets if n.version == version]
+        if mine and subtract(mine, private):
+            return True
+    return False
 
 
 def describe(nets: Iterable[Network], limit: int = 4) -> str:

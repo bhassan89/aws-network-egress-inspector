@@ -54,6 +54,11 @@ def test_covers_world(nets, version, expected):
 def test_has_public():
     assert not cidr.has_public([P("10.0.0.0/8"), P("172.16.0.0/12"), P("fd00::/8")])
     assert cidr.has_public([P("52.94.0.0/16")])
+    # before python 3.13, is_private on a network only looked at the first and
+    # last address, and 0.0.0.0 and 255.255.255.255 are both reserved
+    assert cidr.has_public([P("0.0.0.0/0")])
+    assert cidr.has_public([P("0.0.0.0/5")])
+    assert not cidr.has_public([P("100.64.0.0/10")])
     assert cidr.has_public([P("2a05:d018::/32")])
 
 
