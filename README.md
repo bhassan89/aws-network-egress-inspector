@@ -98,3 +98,52 @@ results carry `security-severity` so GitHub code scanning buckets them:
 
 `--fail-on high` exits 3 when a finding at or above that level is left after
 `--min-severity`. Load errors exit 2.
+
+## Design notes
+
+- Offline first. A snapshot is plain `describe-*` output, either merged into
+  one object (what `collect` writes) or one file per call in a directory. Only
+  top-level keys are read, so extra fields from newer CLI versions are fine.
+- Route evaluation follows AWS: explicit association first, otherwise the main
+  table; longest prefix wins; blackhole routes are ignored. For each target
+  (IGW, NAT, egress-only, TGW, ...) the tool works out which addresses it
+  actually receives, so `0.0.0.0/0 -> nat` next to two `/1` routes to a
+  transit gateway does not count as NAT egress, and two `/1` routes to NAT do.
+- "Unrestricted" egress means every public address of that IP version goes to
+  the NAT or egress-only gateway, apart from ranges routed `local`. A NAT route
+  for one vendor range is an allow list, not a finding.
+- All address logic uses `ipaddress` set arithmetic (collapse, subtract,
+  intersect) with IPv4 and IPv6 kept apart. `is_private` is not used on
+  networks: before Python 3.13 it only looked at the first and last address,
+  so `0.0.0.0/0` counted as private.
+- Security group widening is computed per protocol over port segments: the
+  port space is cut at every rule boundary, and for each segment the old
+  address set is subtracted from the new one. Whatever is left is new
+  exposure. Narrowing never produces a finding, so `drift` run the other way
+  round is quiet.
+- `boto3` is imported only inside `collect`. Scanning has no dependencies
+  outside the standard library.
+
+## Limitations
+
+- Snapshot only. Nothing here sends packets; a finding is about configuration,
+  and the real path can be blocked by things not in the snapshot (AWS Network
+  Firewall rules behind a gateway load balancer endpoint, host firewalls,
+  service-side policies).
+- Security group rules that reference other groups or managed prefix lists
+  are skipped, because their addresses are not in the snapshot. A group that
+  is only open through a prefix list containing `0.0.0.0/0` is missed.
+- NACL checks only look at entries for all protocols. An ACL that allows every
+  TCP and UDP port separately is not reported as "allow all".
+- Egress through a transit gateway, VPN, peering or an appliance is classified
+  (`private-tgw`, `private-instance`, ...) but not followed into the other
+  VPC or account. A centralised egress VPC needs its own snapshot.
+- Interface endpoints are checked per VPC, not per AZ. An endpoint in one AZ
+  still serves the others, at cross-AZ cost.
+- Endpoint policies are read, not evaluated. Anything other than an
+  unconditioned `Allow *` to `*` is treated as restricted, even if it is
+  effectively open.
+- Drift on NACLs ignores entry order, so moving a deny below an allow is not
+  reported. Drift is by resource ID: a security group deleted and recreated
+  with the same rules shows up as a new group.
+- Single region per snapshot.
