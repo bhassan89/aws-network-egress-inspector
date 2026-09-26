@@ -99,6 +99,35 @@ results carry `security-severity` so GitHub code scanning buckets them:
 `--fail-on high` exits 3 when a finding at or above that level is left after
 `--min-severity`. Load errors exit 2.
 
+## Example
+
+```
+$ egress-inspect scan tests/fixtures/realistic/vpc-prod.json --min-severity medium
+SEVERITY  RULE     RESOURCE                  VPC                    DETAIL
+critical  SG004    sg-0deb000000000deb0      vpc-0a1b2c3d4e5f60718  sg-0deb000000000deb0 (debug-ipv6) all protocols from ::/0
+high      SG002    sg-0b5700000000000b5      vpc-0a1b2c3d4e5f60718  sg-0b5700000000000b5 (prod-bastion) ssh/22 from 0.0.0.0/0
+high      SG003    sg-0e1e000000000001e      vpc-0a1b2c3d4e5f60718  sg-0e1e000000000001e (legacy-reporting) mysql/3306 from 0.0.0.0/0
+high      SG005    sg-0b5700000000000b5      vpc-0a1b2c3d4e5f60718  sg-0b5700000000000b5 (prod-bastion) on eni-0b5700000000000b1 (34.240.12.7) in subnet-0a10000000000001a: tcp/22
+high      SG005    sg-0deb000000000deb0      vpc-0a1b2c3d4e5f60718  sg-0deb000000000deb0 (debug-ipv6) on eni-0deb00000000000b1 (2a05:d018:1c4:5601:4a1f:9e2b:77c0:1d3e) in subnet-0a10000000000001b: all
+medium    NET001   subnet-0a40000000000004a  vpc-0a1b2c3d4e5f60718  subnet-0a40000000000004a (prod-tools-a) uses main route table rtb-0m00000000000000a: 0.0.0.0/0 -> igw-0f3e2d1c0b9a87654
+medium    VPCE001  rtb-0b00000000000000b     vpc-0a1b2c3d4e5f60718  no s3 gateway endpoint on rtb-0b00000000000000b, used by subnet-0a20000000000002b
+medium    VPCE001  rtb-0e00000000000000a     vpc-0a1b2c3d4e5f60718  no s3 gateway endpoint on rtb-0e00000000000000a, used by subnet-0a50000000000005a
+medium    VPCE005  vpce-0s3000000000000a1    vpc-0a1b2c3d4e5f60718  s3 gateway endpoint vpce-0s3000000000000a1 policy allows * to any principal
+```
+
+```
+$ egress-inspect drift --baseline tests/fixtures/realistic/vpc-prod-baseline.json tests/fixtures/realistic/vpc-prod.json
+SEVERITY  RULE      RESOURCE                  VPC                    DETAIL
+high      DRIFT001  subnet-0a40000000000004a  vpc-0a1b2c3d4e5f60718  subnet-0a40000000000004a (prod-tools-a) now routes to igw-0f3e2d1c0b9a87654 via rtb-0m00000000000000a (main table), was isolated
+high      DRIFT002  sg-0b5700000000000b5      vpc-0a1b2c3d4e5f60718  sg-0b5700000000000b5 (prod-bastion) tcp/22 now 0.0.0.0/0, was 203.0.113.0/24 (+~2^32 addresses)
+...
+medium    DRIFT006  subnet-0a20000000000002b  vpc-0a1b2c3d4e5f60718  subnet-0a20000000000002b (prod-app-b) lost s3 gateway endpoint, s3 traffic now goes through NAT
+```
+
+The fixture is one VPC with public, app, data, tools, batch and shared-services
+subnets across three AZs. `tests/fixtures/<area>/bad.json` and `good.json` are
+small snapshots that trigger, and do not trigger, each check.
+
 ## Design notes
 
 - Offline first. A snapshot is plain `describe-*` output, either merged into
